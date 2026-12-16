@@ -10,7 +10,6 @@ C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Az
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Azure.Identity.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Humanizer.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
-C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Microsoft.Build.Framework.dll
@@ -160,3 +159,4 @@ C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\obj\Debug\net10.0\re
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\USER\Documents\GitHub\PruebaTecnicaEstudiantes\api\obj\Debug\net10.0\University.Api.sourcelink.json

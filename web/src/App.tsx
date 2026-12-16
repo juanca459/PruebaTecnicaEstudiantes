@@ -27,15 +27,26 @@ function App() {
     totalCredits: 0,
   });
   const [students, setStudents] = useState<Page<StudentRecord> | null>(null);
+  const [directoryStatus, setDirectoryStatus] = useState<"loading" | "ready" | "error">("loading");
   const [classmates, setClassmates] = useState<{
     course: Course;
     names: Classmate[];
   } | null>(null);
+  const [classmatesLoading, setClassmatesLoading] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!classmates) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setClassmates(null);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [classmates]);
 
   const loadWorkspace = useCallback(async (accessToken: string) => {
     return Promise.all([
@@ -64,15 +75,26 @@ function App() {
   // Sync the directory with the selected server-side page.
   useEffect(() => {
     if (!token) return;
+    let cancelled = false;
+    setDirectoryStatus("loading");
     apiRequest<Page<StudentRecord>>(`/students?page=${page}&pageSize=10`, token)
-      .then(setStudents)
-      .catch((reason) =>
+      .then((result) => {
+        if (cancelled) return;
+        setStudents(result);
+        setDirectoryStatus("ready");
+      })
+      .catch((reason) => {
+        if (cancelled) return;
+        setDirectoryStatus("error");
         setError(
           reason instanceof Error
             ? reason.message
             : "No se pudo cargar el directorio.",
-        ),
-      );
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token, page]);
   const selectedCourses = useMemo(
     () => courses.filter((course) => selected.includes(course.id)),
@@ -143,6 +165,7 @@ function App() {
   async function showClassmates(course: Course) {
     setError("");
     setNotice("");
+    setClassmatesLoading(course.id);
     try {
       const names = await apiRequest<Classmate[]>(
         `/me/enrollment/${course.id}/classmates`,
@@ -155,6 +178,8 @@ function App() {
           ? reason.message
           : "No se pudieron cargar los compañeros.",
       );
+    } finally {
+      setClassmatesLoading(null);
     }
   }
 
@@ -168,6 +193,7 @@ function App() {
     setCourses([]);
     setStudents(null);
     setClassmates(null);
+    setClassmatesLoading(null);
   }
 
   if (!token) return <AuthScreen onAuthenticate={handleAuthenticated} />;
@@ -183,15 +209,11 @@ function App() {
         </div>
         <div className="side-caption">MENÚ PRINCIPAL</div>
         <a className="nav-item active" href="#inscripcion">
-          <span>▦</span> Inscripción
+          <span className="nav-mark" aria-hidden="true" /> Inscripción
         </a>
         <a className="nav-item" href="#estudiantes">
-          <span>♧</span> Directorio
+          <span className="nav-mark" aria-hidden="true" /> Directorio
         </a>
-        <div className="side-note">
-          <strong>Periodo académico</strong>
-          <span>Inscripciones abiertas</span>
-        </div>
         <div className="user-block">
           <div className="avatar">{profile?.firstName.slice(0, 1)}</div>
           <div className="user-meta">
@@ -216,30 +238,28 @@ function App() {
             <span className="crumb-separator">/</span>
             <strong>Inscripción de materias</strong>
           </div>
-          <span className="term-tag">PERIODO ACTUAL</span>
+          <span className="term-tag">INSCRIPCIÓN</span>
         </header>
         <div className="content">
           <section className="page-heading">
             <div>
-              <p className="eyebrow">GESTIÓN ACADÉMICA</p>
-              <h1>Planifica tu semestre</h1>
+              <p className="eyebrow">PORTAL DE ESTUDIANTES</p>
+              <h1>Inscripción de materias</h1>
               <p className="muted">
-                Elige hasta tres materias y revisa créditos y docentes antes de
-                confirmar.
+                Elige las materias que vas a cursar y revisa sus créditos y docentes.
               </p>
-            </div>
-            <div className="semester-card">
-              <span>INSCRIPCIÓN</span>
-              <strong>Periodo actual</strong>
             </div>
           </section>
           {(error || notice) && (
             <div
               className={`alert ${error ? "error" : "success"}`}
-              role="status"
+              role={error ? "alert" : "status"}
+              aria-live="polite"
             >
               {error || notice}
               <button
+                type="button"
+                aria-label="Cerrar mensaje"
                 onClick={() => {
                   setError("");
                   setNotice("");
@@ -264,19 +284,16 @@ function App() {
               </div>
             </article>
             <article className="summary-card">
-              <div className="summary-icon violet">◷</div>
+              <div className="summary-icon blue">Cr</div>
               <div>
                 <span>Créditos seleccionados</span>
                 <strong>
-                  {selected.length * 3}
+                  {selectedCourses.reduce((total, course) => total + course.credits, 0)}
                   <small> / 9 créditos</small>
                 </strong>
               </div>
               <div className="summary-track">
-                <i
-                  className="violet-track"
-                  style={{ width: `${(selected.length / 3) * 100}%` }}
-                />
+                <i style={{ width: `${(selected.length / 3) * 100}%` }} />
               </div>
             </article>
             <article className="summary-card professor-summary">
@@ -299,7 +316,7 @@ function App() {
                 <h2>Materias disponibles</h2>
               </div>
               <span className="result-count">
-                {courses.length} materias · 3 créditos cada una
+                {courses.length} materias disponibles
               </span>
             </div>
             <p className="muted">
@@ -308,7 +325,7 @@ function App() {
             </p>
           </section>
           <div className="course-grid">
-            {courses.map((course, index) => {
+            {courses.map((course) => {
               const checked = selected.includes(course.id);
               const sameProfessor = selectedCourses.some(
                 (item) =>
@@ -325,9 +342,6 @@ function App() {
                 >
                   <div className="course-top">
                     <span className="course-code">{course.code}</span>
-                    <span className={`course-number n${index % 5}`}>
-                      0{index + 1}
-                    </span>
                   </div>
                   <h3>{course.name}</h3>
                   <div className="professor">
@@ -344,7 +358,7 @@ function App() {
                     </div>
                   </div>
                   <div className="course-footer">
-                    <span>◷ &nbsp;3 créditos</span>
+                    <span>{course.credits} créditos</span>
                     <button
                       aria-pressed={checked}
                       disabled={blocked && !checked}
@@ -396,7 +410,9 @@ function App() {
                         {course.code} · {course.professorName}
                       </small>
                     </span>
-                    <span className="view-names">Ver compañeros →</span>
+                    <span className="view-names">
+                      {classmatesLoading === course.id ? "Cargando…" : "Ver compañeros"}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -412,7 +428,11 @@ function App() {
                 <h2>Directorio de estudiantes</h2>
               </div>
               <span className="result-count">
-                {students?.totalItems ?? 0} registros
+                {students
+                  ? `${students.totalItems} estudiantes`
+                  : directoryStatus === "error"
+                    ? "No disponible"
+                    : "Cargando…"}
               </span>
             </div>
             <p className="muted">
@@ -423,7 +443,11 @@ function App() {
             <div className="table-head">
               <strong>Estudiantes</strong>
               <span>
-                Página {students?.page ?? page} de {students?.totalPages ?? 0}
+                {students
+                  ? `Página ${students.page} de ${students.totalPages}`
+                  : directoryStatus === "error"
+                    ? "No se pudo cargar"
+                    : "Consultando…"}
               </span>
             </div>
             <div className="table-scroll">
@@ -432,7 +456,6 @@ function App() {
                   <tr>
                     <th>ESTUDIANTE</th>
                     <th>MATERIAS INSCRITAS</th>
-                    <th>DETALLE</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -451,14 +474,25 @@ function App() {
                           <span className="muted">Sin materias</span>
                         )}
                       </td>
-                      <td>
-                        <span className="record-pill">Registro académico</span>
-                      </td>
                     </tr>
                   ))}
-                  {students?.items.length === 0 && (
+                  {directoryStatus === "loading" && (
                     <tr>
-                      <td colSpan={3} className="empty-cell">
+                      <td colSpan={2} className="empty-cell">
+                        Cargando el directorio…
+                      </td>
+                    </tr>
+                  )}
+                  {directoryStatus === "error" && (
+                    <tr>
+                      <td colSpan={2} className="empty-cell">
+                        No se pudo cargar el directorio. Intenta de nuevo.
+                      </td>
+                    </tr>
+                  )}
+                  {directoryStatus === "ready" && students?.items.length === 0 && (
+                    <tr>
+                      <td colSpan={2} className="empty-cell">
                         Todavía no hay registros para mostrar.
                       </td>
                     </tr>
@@ -491,16 +525,22 @@ function App() {
             <div className="modal-backdrop" onClick={() => setClassmates(null)}>
               <section
                 className="modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="classmates-title"
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
                   className="modal-close"
+                  type="button"
+                  autoFocus
+                  aria-label="Cerrar lista de compañeros"
                   onClick={() => setClassmates(null)}
                 >
                   ×
                 </button>
                 <p className="eyebrow">COMPAÑEROS</p>
-                <h2>{classmates.course.name}</h2>
+                <h2 id="classmates-title">{classmates.course.name}</h2>
                 <p className="muted">
                   Solo se muestran los nombres de estudiantes inscritos en esta
                   materia.
@@ -525,7 +565,7 @@ function App() {
             </div>
           )}
           <footer className="page-footer">
-            Portal académico <span>·</span> Inscripción simple y transparente
+            Portal académico <span>·</span> Inscripción de materias
           </footer>
         </div>
       </main>

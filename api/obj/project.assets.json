@@ -3518,7 +3518,6 @@
       "Microsoft.AspNetCore.Authentication.JwtBearer >= 10.0.8",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.8",
       "Microsoft.EntityFrameworkCore.SqlServer >= 10.0.8",
-      "Microsoft.OpenApi >= 3.11.0",
       "Swashbuckle.AspNetCore >= 11.0.1",
       "System.Security.Cryptography.Pkcs >= 9.0.21"
     ]
@@ -3581,10 +3580,6 @@
           "Microsoft.EntityFrameworkCore.SqlServer": {
             "target": "Package",
             "version": "[10.0.8, )"
-          },
-          "Microsoft.OpenApi": {
-            "target": "Package",
-            "version": "[3.11.0, )"
           },
           "Swashbuckle.AspNetCore": {
             "target": "Package",

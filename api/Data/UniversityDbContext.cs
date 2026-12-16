@@ -14,6 +14,9 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
     {
         modelBuilder.Entity<Student>(entity =>
         {
+            entity.ToTable("Estudiantes", table => table.HasCheckConstraint(
+                "CK_Estudiantes_NombresNoVacios",
+                "LEN(LTRIM(RTRIM([FirstName]))) > 0 AND LEN(LTRIM(RTRIM([LastName]))) > 0"));
             entity.HasKey(student => student.Id);
             entity.Property(student => student.FirstName).HasMaxLength(80).IsRequired();
             entity.Property(student => student.LastName).HasMaxLength(100).IsRequired();
@@ -24,12 +27,16 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
 
         modelBuilder.Entity<Professor>(entity =>
         {
+            entity.ToTable("Docentes");
             entity.HasKey(professor => professor.Id);
             entity.Property(professor => professor.FullName).HasMaxLength(140).IsRequired();
         });
 
         modelBuilder.Entity<Course>(entity =>
         {
+            entity.ToTable("Materias", table => table.HasCheckConstraint(
+                "CK_Materias_TresCreditos",
+                "[Credits] = 3"));
             entity.HasKey(course => course.Id);
             entity.Property(course => course.Code).HasMaxLength(20).IsRequired();
             entity.Property(course => course.Name).HasMaxLength(120).IsRequired();
@@ -40,6 +47,7 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
 
         modelBuilder.Entity<Enrollment>(entity =>
         {
+            entity.ToTable("Inscripciones");
             entity.HasKey(enrollment => new { enrollment.StudentId, enrollment.CourseId });
             entity.HasIndex(enrollment => enrollment.CourseId);
             entity.HasOne(enrollment => enrollment.Student).WithMany(student => student.Enrollments)

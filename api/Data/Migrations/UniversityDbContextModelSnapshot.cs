@@ -53,7 +53,10 @@ namespace University.Api.Data.Migrations
 
                     b.HasIndex("ProfessorId");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Materias", t =>
+                        {
+                            t.HasCheckConstraint("CK_Materias_TresCreditos", "[Credits] = 3");
+                        });
                 });
 
             modelBuilder.Entity("University.Api.Domain.Enrollment", b =>
@@ -71,7 +74,7 @@ namespace University.Api.Data.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("Enrollments");
+                    b.ToTable("Inscripciones");
                 });
 
             modelBuilder.Entity("University.Api.Domain.Professor", b =>
@@ -89,7 +92,7 @@ namespace University.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Professors");
+                    b.ToTable("Docentes");
                 });
 
             modelBuilder.Entity("University.Api.Domain.Student", b =>
@@ -131,7 +134,10 @@ namespace University.Api.Data.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Students");
+                    b.ToTable("Estudiantes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Estudiantes_NombresNoVacios", "LEN(LTRIM(RTRIM([FirstName]))) > 0 AND LEN(LTRIM(RTRIM([LastName]))) > 0");
+                        });
                 });
 
             modelBuilder.Entity("University.Api.Domain.Course", b =>

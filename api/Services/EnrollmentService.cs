@@ -30,7 +30,7 @@ public sealed class EnrollmentService(UniversityDbContext db)
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var student = await db.Students.FromSqlInterpolated(
-                $"SELECT * FROM dbo.Students WITH (UPDLOCK, HOLDLOCK) WHERE Id = {studentId}")
+                $"SELECT * FROM dbo.Estudiantes WITH (UPDLOCK, HOLDLOCK) WHERE Id = {studentId}")
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException("No se encontró la cuenta del estudiante.");
 
@@ -60,7 +60,7 @@ public sealed class EnrollmentService(UniversityDbContext db)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var student = await db.Students.FromSqlInterpolated(
-                $"SELECT * FROM dbo.Students WITH (UPDLOCK, HOLDLOCK) WHERE Id = {studentId}")
+                $"SELECT * FROM dbo.Estudiantes WITH (UPDLOCK, HOLDLOCK) WHERE Id = {studentId}")
             .SingleOrDefaultAsync(cancellationToken);
         if (student is null) throw new NotFoundException("No se encontró la cuenta del estudiante.");
 
@@ -80,11 +80,36 @@ public sealed class EnrollmentService(UniversityDbContext db)
             enrollment => enrollment.StudentId == studentId && enrollment.CourseId == courseId, cancellationToken);
         if (!isEnrolled) throw new NotFoundException("No tienes inscrita esa materia.");
 
-        return await db.Enrollments.AsNoTracking()
-            .Where(enrollment => enrollment.CourseId == courseId && enrollment.StudentId != studentId)
-            .OrderBy(enrollment => enrollment.Student.LastName).ThenBy(enrollment => enrollment.Student.FirstName)
-            .Select(enrollment => new ClassmateDto(enrollment.Student.FirstName + " " + enrollment.Student.LastName))
-            .ToListAsync(cancellationToken);
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        try
+        {
+            await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "dbo.ObtenerCompanerosMateria";
+            command.CommandType = CommandType.StoredProcedure;
+
+            var studentParameter = command.CreateParameter();
+            studentParameter.ParameterName = "@EstudianteId";
+            studentParameter.DbType = DbType.Int32;
+            studentParameter.Value = studentId;
+            command.Parameters.Add(studentParameter);
+
+            var courseParameter = command.CreateParameter();
+            courseParameter.ParameterName = "@MateriaId";
+            courseParameter.DbType = DbType.Int32;
+            courseParameter.Value = courseId;
+            command.Parameters.Add(courseParameter);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var classmates = new List<ClassmateDto>();
+            while (await reader.ReadAsync(cancellationToken))
+                classmates.Add(new ClassmateDto(reader.GetString(0)));
+
+            return classmates;
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
     }
 
     public async Task<PagedResult<StudentRecordDto>> ListStudentRecordsAsync(int page, int pageSize, CancellationToken cancellationToken)
@@ -92,16 +117,42 @@ public sealed class EnrollmentService(UniversityDbContext db)
         if (page < 1) throw new EnrollmentRuleException("La página debe ser mayor que cero.");
         if (pageSize is < 1 or > 50) throw new EnrollmentRuleException("El tamaño de página debe estar entre 1 y 50.");
 
-        var students = db.Students.AsNoTracking().OrderBy(student => student.LastName).ThenBy(student => student.FirstName);
-        var total = await students.CountAsync(cancellationToken);
-        var items = await students.Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(student => new StudentRecordDto(
-                student.FirstName + " " + student.LastName,
-                student.Enrollments.OrderBy(enrollment => enrollment.Course.Code)
-                    .Select(enrollment => enrollment.Course.Name).ToArray()))
-            .ToListAsync(cancellationToken);
-        var pages = total == 0 ? 0 : (int)Math.Ceiling((double)total / pageSize);
-        return new PagedResult<StudentRecordDto>(items, page, pageSize, total, pages);
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        try
+        {
+            await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "dbo.ListarDirectorioEstudiantes";
+            command.CommandType = CommandType.StoredProcedure;
+
+            var pageParameter = command.CreateParameter();
+            pageParameter.ParameterName = "@Pagina";
+            pageParameter.DbType = DbType.Int32;
+            pageParameter.Value = page;
+            command.Parameters.Add(pageParameter);
+
+            var pageSizeParameter = command.CreateParameter();
+            pageSizeParameter.ParameterName = "@TamanoPagina";
+            pageSizeParameter.DbType = DbType.Int32;
+            pageSizeParameter.Value = pageSize;
+            command.Parameters.Add(pageSizeParameter);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var total = await reader.ReadAsync(cancellationToken) ? reader.GetInt32(0) : 0;
+            var items = new List<StudentRecordDto>();
+            if (await reader.NextResultAsync(cancellationToken))
+            {
+                while (await reader.ReadAsync(cancellationToken))
+                    items.Add(new StudentRecordDto(reader.GetString(0),
+                        reader.GetString(1).Length == 0 ? [] : reader.GetString(1).Split(", ")));
+            }
+
+            var pages = total == 0 ? 0 : (int)Math.Ceiling((double)total / pageSize);
+            return new PagedResult<StudentRecordDto>(items, page, pageSize, total, pages);
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
     }
 
     private static EnrollmentDto CreateDto(int studentId, IReadOnlyCollection<Course> courses)
