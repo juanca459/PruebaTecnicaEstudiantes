@@ -62,7 +62,7 @@ public partial class AddEnrollmentRulesAndClassmatesProcedure : Migration
                     SELECT Id, FirstName, LastName
                     FROM dbo.Estudiantes
                     ORDER BY LastName, FirstName
-                    OFFSET (@Pagina - 1) * @TamanoPagina ROWS
+                    OFFSET CONVERT(bigint, @Pagina - 1) * @TamanoPagina ROWS
                     FETCH NEXT @TamanoPagina ROWS ONLY
                 )
                 SELECT CONCAT(estudiante.FirstName, N' ', estudiante.LastName) AS NombreCompleto,

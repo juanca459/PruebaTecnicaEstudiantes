@@ -1,7 +1,7 @@
 :root {
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
-  color: #202b3c;
-  background: #f6f8fb;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #24354a;
+  background: #f4f7fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -28,7 +28,7 @@ button:disabled {
   color: #1763bc;
   display: grid;
   place-items: center;
-  font: 800 26px Manrope;
+  font: 700 24px "Segoe UI", Arial, sans-serif;
   box-shadow: 0 8px 24px #07182d33;
 }
 .eyebrow {
@@ -39,25 +39,24 @@ button:disabled {
   margin: 0 0 12px;
 }
 .page-heading h1 {
-  font-family: Manrope, sans-serif;
-  letter-spacing: -1.3px;
+  letter-spacing: -0.8px;
 }
 .muted {
   color: #8290a3;
 }
 .primary {
   border: 0;
-  background: #246ac0;
+  background: #285f91;
   color: #fff;
   padding: 12px 17px;
   border-radius: 8px;
   font-weight: 700;
-  box-shadow: 0 5px 12px #2368b722;
-  transition: 0.15s;
+  box-shadow: 0 2px 5px #173b5d20;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
 }
 .primary:hover:not(:disabled) {
-  background: #1757a3;
-  transform: translateY(-1px);
+  background: #1e4d78;
+  box-shadow: 0 4px 10px #173b5d26;
 }
 .primary span {
   margin-left: 12px;
@@ -80,6 +79,7 @@ button:disabled {
 }
 .app-shell {
   min-height: 100vh;
+  background: #f4f7fb;
 }
 .sidebar {
   width: 248px;
@@ -98,7 +98,7 @@ button:disabled {
   gap: 11px;
   padding: 0 7px 44px;
   color: #1f3857;
-  font: 700 16px Manrope;
+  font: 650 16px "Segoe UI", Arial, sans-serif;
 }
 .brand-mark.small {
   height: 34px;
@@ -132,37 +132,22 @@ button:disabled {
   margin-bottom: 4px;
 }
 .nav-item span {
-  font-size: 17px;
+  flex: 0 0 auto;
+}
+.nav-item .nav-mark {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #8c9eb1;
+  border-radius: 2px;
 }
 .nav-item.active {
-  background: #edf4ff;
-  color: #2368bc;
+  background: #edf3f8;
+  color: #255b8b;
   font-weight: 700;
 }
-.side-note {
-  margin-top: 35px;
-  border-radius: 9px;
-  background: #f6f8fb;
-  padding: 14px;
-  display: grid;
-  gap: 6px;
-}
-.side-note strong {
-  font-size: 12px;
-  color: #41556f;
-}
-.side-note span {
-  font-size: 11px;
-  color: #278156;
-}
-.side-note span:before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #3ca876;
-  margin: 0 7px 1px 0;
+.nav-item.active .nav-mark {
+  border-color: #2d6d9f;
+  background: #2d6d9f;
 }
 .user-block {
   margin-top: auto;
@@ -255,28 +240,11 @@ button:disabled {
   font-size: 32px;
   color: #1e314a;
   margin: 0 0 7px;
+  font-weight: 650;
 }
 .page-heading .muted {
   font-size: 13px;
   margin: 0;
-}
-.semester-card {
-  background: #fff;
-  border: 1px solid #e7ecf2;
-  border-radius: 8px;
-  padding: 10px 16px;
-  display: grid;
-  gap: 4px;
-  min-width: 130px;
-}
-.semester-card span {
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: #9ba6b4;
-}
-.semester-card strong {
-  font: 700 13px Manrope;
-  color: #405a78;
 }
 .summary-grid {
   display: grid;
@@ -308,10 +276,6 @@ button:disabled {
   background: #edf4ff;
   color: #3779cc;
 }
-.summary-icon.violet {
-  background: #f4f0ff;
-  color: #8063c3;
-}
 .summary-icon.green {
   background: #eaf7f0;
   color: #34936a;
@@ -325,11 +289,11 @@ button:disabled {
   color: #8491a1;
 }
 .summary-card strong {
-  font: 700 23px Manrope;
+  font: 650 23px "Segoe UI", Arial, sans-serif;
   color: #263c57;
 }
 .summary-card strong small {
-  font: 500 11px "DM Sans";
+  font: 400 12px "Segoe UI", Arial, sans-serif;
   color: #96a2b0;
 }
 .summary-track {
@@ -346,9 +310,6 @@ button:disabled {
   background: #4081d1;
   border-radius: 10px;
 }
-.summary-track .violet-track {
-  background: #9275d2;
-}
 .professor-summary p {
   font-size: 10px;
   color: #8d9aaa;
@@ -364,7 +325,7 @@ button:disabled {
   justify-content: space-between;
 }
 .section-heading h2 {
-  font: 700 19px Manrope;
+  font: 650 19px "Segoe UI", Arial, sans-serif;
   color: #2c405a;
   margin: 0;
 }
@@ -399,6 +360,10 @@ button:disabled {
     border-color 0.15s,
     box-shadow 0.15s;
 }
+.course-card:hover {
+  border-color: #cbd7e2;
+  box-shadow: 0 4px 14px #203c5b0d;
+}
 .course-card.chosen {
   border-color: #6d9fde;
   box-shadow: 0 0 0 2px #357bd11a;
@@ -414,31 +379,8 @@ button:disabled {
   font-weight: 700;
   letter-spacing: 0.5px;
 }
-.course-number {
-  font: 700 10px Manrope;
-  color: #779bca;
-  background: #edf4fc;
-  padding: 5px 7px;
-  border-radius: 5px;
-}
-.course-number.n1 {
-  color: #9577c8;
-  background: #f5f0fc;
-}
-.course-number.n2 {
-  color: #559c7b;
-  background: #edf8f2;
-}
-.course-number.n3 {
-  color: #c88755;
-  background: #fff5eb;
-}
-.course-number.n4 {
-  color: #668da2;
-  background: #eef6f9;
-}
 .course-card h3 {
-  font: 700 14px Manrope;
+  font: 650 15px "Segoe UI", Arial, sans-serif;
   color: #2d4059;
   margin: 10px 0 13px;
   min-height: 34px;
@@ -469,7 +411,7 @@ button:disabled {
   color: #a1acb9;
 }
 .professor > div > span {
-  font-size: 10px;
+  font-size: 12px;
   color: #52667f;
 }
 .course-footer {
@@ -479,7 +421,7 @@ button:disabled {
   border-top: 1px solid #f0f2f5;
   padding-top: 10px;
   margin-top: 12px;
-  font-size: 10px;
+  font-size: 12px;
   color: #8390a0;
 }
 .select-button,
@@ -488,8 +430,8 @@ button:disabled {
   background: #f7faff;
   color: #3375c3;
   border-radius: 5px;
-  padding: 6px 9px;
-  font-size: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .selected-button {
@@ -511,16 +453,16 @@ button:disabled {
   gap: 4px;
 }
 .enrollment-bar strong {
-  font-size: 12px;
+  font-size: 14px;
   color: #344a65;
 }
 .enrollment-bar span {
-  font-size: 10px;
+  font-size: 12px;
   color: #8996a6;
 }
 .enrollment-bar .primary {
-  font-size: 11px;
-  padding: 10px 13px;
+  font-size: 13px;
+  padding: 11px 15px;
 }
 .directory-heading {
   margin-top: 40px;
@@ -552,19 +494,19 @@ button:disabled {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: 13px;
 }
 th {
   text-align: left;
   padding: 11px 16px;
   background: #fafbfd;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.7px;
   color: #9aa5b2;
   font-weight: 700;
 }
 td {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-top: 1px solid #f0f2f5;
   color: #50627a;
 }
@@ -582,19 +524,23 @@ td:first-child {
   height: 27px;
   font-size: 10px;
 }
-.record-pill {
-  background: #edf5ff;
-  color: #5281b9;
-  border-radius: 12px;
-  padding: 5px 8px;
-  font-size: 9px;
-  white-space: nowrap;
-}
 .empty-cell {
   display: block !important;
   text-align: center;
   color: #929eac !important;
   padding: 30px;
+}
+.retry-button {
+  padding: 0;
+  border: 0;
+  color: #285f91;
+  background: transparent;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.retry-button:hover {
+  color: #1e4d78;
 }
 .pagination {
   border-top: 1px solid #edf0f4;
@@ -644,7 +590,7 @@ td:first-child {
   box-shadow: 0 20px 60px #13233b30;
 }
 .modal h2 {
-  font: 700 21px Manrope;
+  font: 650 22px "Segoe UI", Arial, sans-serif;
   color: #2c405a;
   margin: 0 0 7px;
 }
@@ -706,17 +652,30 @@ td:first-child {
     position: static;
     width: auto;
     height: auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
     padding: 12px 16px;
     border-right: 0;
     border-bottom: 1px solid #e9edf3;
   }
   .brand {
+    flex: 1 0 100%;
     padding: 0;
   }
-  .side-caption,
-  .nav-item,
-  .side-note {
+  .side-caption {
     display: none;
+  }
+  .nav-item {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    height: 36px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 12px;
   }
   .user-block {
     position: absolute;
@@ -730,6 +689,15 @@ td:first-child {
   .icon-button {
     display: none;
   }
+  .user-block .icon-button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    margin-left: 2px;
+    place-items: center;
+    border-radius: 8px;
+    background: #f1f4f8;
+  }
   .main-area {
     margin: 0;
   }
@@ -738,7 +706,7 @@ td:first-child {
     padding: 0 16px;
   }
   .term-tag {
-    font-size: 8px;
+    display: none;
   }
   .content {
     padding: 26px 15px;
@@ -753,13 +721,6 @@ td:first-child {
   .page-heading .muted {
     font-size: 11px;
     line-height: 1.5;
-  }
-  .semester-card {
-    min-width: 92px;
-    padding: 8px;
-  }
-  .semester-card strong {
-    font-size: 11px;
   }
   .summary-grid {
     gap: 8px;
@@ -840,7 +801,7 @@ td:first-child {
   padding: 17px;
 }
 .my-courses h2 {
-  font: 700 17px Manrope;
+  font: 650 18px "Segoe UI", Arial, sans-serif;
   color: #2c405a;
   margin: 0 0 5px;
 }
@@ -868,22 +829,27 @@ td:first-child {
   align-items: center;
   justify-content: space-between;
   gap: 7px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.my-course-list button:hover:not(:disabled) {
+  border-color: #cbd7e2;
+  background: #f5f8fb;
 }
 .my-course-list button > span:first-child {
   display: grid;
   gap: 5px;
 }
 .my-course-list strong {
-  font-size: 10px;
+  font-size: 12px;
   color: #3d526d;
 }
 .my-course-list small {
-  font-size: 9px;
+  font-size: 11px;
   color: #8b98a8;
 }
 .view-names {
-  font-size: 9px;
-  color: #3476bf;
+  font-size: 11px;
+  color: #285f91;
   white-space: nowrap;
 }
 @media (max-width: 1050px) {

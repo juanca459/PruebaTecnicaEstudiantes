@@ -27,7 +27,10 @@ function App() {
     totalCredits: 0,
   });
   const [students, setStudents] = useState<Page<StudentRecord> | null>(null);
-  const [directoryStatus, setDirectoryStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [directoryStatus, setDirectoryStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [directoryReload, setDirectoryReload] = useState(0);
   const [classmates, setClassmates] = useState<{
     course: Course;
     names: Classmate[];
@@ -76,7 +79,6 @@ function App() {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    setDirectoryStatus("loading");
     apiRequest<Page<StudentRecord>>(`/students?page=${page}&pageSize=10`, token)
       .then((result) => {
         if (cancelled) return;
@@ -95,7 +97,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [token, page]);
+  }, [token, page, directoryReload]);
   const selectedCourses = useMemo(
     () => courses.filter((course) => selected.includes(course.id)),
     [courses, selected],
@@ -111,10 +113,21 @@ function App() {
     ) => {
       const result: AuthResponse = await authenticate(authMode, credentials);
       setProfile(result.student);
+      setDirectoryStatus("loading");
       setToken(result.accessToken);
     },
     [],
   );
+
+  function loadDirectoryAgain() {
+    setDirectoryStatus("loading");
+    setDirectoryReload((value) => value + 1);
+  }
+
+  function goToPage(nextPage: number) {
+    setDirectoryStatus("loading");
+    setPage(nextPage);
+  }
 
   function toggleCourse(course: Course) {
     setError("");
@@ -224,7 +237,9 @@ function App() {
           </div>
           <button
             className="icon-button"
+            type="button"
             title="Cerrar sesión"
+            aria-label="Cerrar sesión"
             onClick={signOut}
           >
             ↪
@@ -402,6 +417,8 @@ function App() {
                 {enrollment.courses.map((course) => (
                   <button
                     key={course.id}
+                    type="button"
+                    disabled={classmatesLoading !== null}
                     onClick={() => showClassmates(course)}
                   >
                     <span>
@@ -428,7 +445,7 @@ function App() {
                 <h2>Directorio de estudiantes</h2>
               </div>
               <span className="result-count">
-                {students
+                {directoryStatus === "ready" && students
                   ? `${students.totalItems} estudiantes`
                   : directoryStatus === "error"
                     ? "No disponible"
@@ -443,7 +460,7 @@ function App() {
             <div className="table-head">
               <strong>Estudiantes</strong>
               <span>
-                {students
+                {directoryStatus === "ready" && students
                   ? `Página ${students.page} de ${students.totalPages}`
                   : directoryStatus === "error"
                     ? "No se pudo cargar"
@@ -459,7 +476,7 @@ function App() {
                   </tr>
                 </thead>
                 <tbody>
-                  {students?.items.map((student, index) => (
+                  {directoryStatus === "ready" && students?.items.map((student, index) => (
                     <tr key={`${student.fullName}-${index}`}>
                       <td>
                         <span className="table-avatar">
@@ -486,7 +503,14 @@ function App() {
                   {directoryStatus === "error" && (
                     <tr>
                       <td colSpan={2} className="empty-cell">
-                        No se pudo cargar el directorio. Intenta de nuevo.
+                        No se pudo cargar el directorio. {" "}
+                        <button
+                          className="retry-button"
+                          type="button"
+                          onClick={loadDirectoryAgain}
+                        >
+                          Volver a intentar
+                        </button>
                       </td>
                     </tr>
                   )}
@@ -502,19 +526,28 @@ function App() {
             </div>
             <div className="pagination">
               <span>
-                Mostrando {students?.items.length ?? 0} de{" "}
-                {students?.totalItems ?? 0} estudiantes
+                {directoryStatus === "ready" && students
+                  ? `Mostrando ${students.items.length} de ${students.totalItems} estudiantes`
+                  : directoryStatus === "error"
+                    ? "Directorio no disponible"
+                    : "Consultando directorio…"}
               </span>
               <div>
                 <button
-                  disabled={page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
+                  type="button"
+                  disabled={directoryStatus !== "ready" || page <= 1}
+                  onClick={() => goToPage(page - 1)}
                 >
                   ← Anterior
                 </button>
                 <button
-                  disabled={!students || page >= students.totalPages}
-                  onClick={() => setPage((value) => value + 1)}
+                  type="button"
+                  disabled={
+                    directoryStatus !== "ready" ||
+                    !students ||
+                    page >= students.totalPages
+                  }
+                  onClick={() => goToPage(page + 1)}
                 >
                   Siguiente →
                 </button>
@@ -522,7 +555,11 @@ function App() {
             </div>
           </div>
           {classmates && (
-            <div className="modal-backdrop" onClick={() => setClassmates(null)}>
+            <div
+              className="modal-backdrop"
+              role="presentation"
+              onClick={() => setClassmates(null)}
+            >
               <section
                 className="modal"
                 role="dialog"
