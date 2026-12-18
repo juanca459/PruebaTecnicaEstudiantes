@@ -25,8 +25,8 @@ public sealed class AuthService(
 
         var student = new Student
         {
-            FirstName = NormalizeName(request.FirstName),
-            LastName = NormalizeName(request.LastName),
+            FirstName = NormalizeName(request.FirstName, 80, "nombre"),
+            LastName = NormalizeName(request.LastName, 100, "apellido"),
             Email = email,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
@@ -59,8 +59,10 @@ public sealed class AuthService(
     public async Task<StudentProfileDto> UpdateProfileAsync(int studentId, UpdateStudentRequest request, CancellationToken cancellationToken)
     {
         var student = await GetStudentAsync(studentId, cancellationToken);
-        student.FirstName = NormalizeName(request.FirstName);
-        student.LastName = NormalizeName(request.LastName);
+        var firstName = NormalizeName(request.FirstName, 80, "nombre");
+        var lastName = NormalizeName(request.LastName, 100, "apellido");
+        student.FirstName = firstName;
+        student.LastName = lastName;
         student.UpdatedAtUtc = DateTime.UtcNow;
         await students.SaveChangesAsync(cancellationToken);
         return ToProfile(student);
@@ -97,5 +99,12 @@ public sealed class AuthService(
 
     private static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
 
-    private static string NormalizeName(string value) => string.Join(' ', value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    private static string NormalizeName(string value, int maximumLength, string fieldName)
+    {
+        var normalized = string.Join(' ', value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        if (normalized.Length is < 2 || normalized.Length > maximumLength)
+            throw new ArgumentException($"El {fieldName} debe tener entre 2 y {maximumLength} caracteres.");
+
+        return normalized;
+    }
 }

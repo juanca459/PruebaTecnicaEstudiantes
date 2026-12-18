@@ -47,7 +47,7 @@ La operación se valida en el servidor y se guarda dentro de una transacción. S
 
 `GET /api/students?page=1&pageSize=20` devuelve una página con nombres y materias inscritas. El tamaño permitido es de 1 a 50 registros.
 
-El directorio se consulta mediante el procedimiento `dbo.ListarDirectorioEstudiantes`, que entrega el total y la página solicitada. El cálculo del desplazamiento usa `bigint` para admitir valores altos de página sin desbordar un entero.
+El directorio se consulta mediante el procedimiento `dbo.ListarDirectorioEstudiantes`, que entrega el total y la página solicitada. El cálculo del desplazamiento usa `bigint` para admitir valores altos de página sin desbordar un entero. El índice `IX_Estudiantes_ApellidoNombre` respalda el orden de las páginas.
 
 La consulta de compañeros solo responde si el estudiante solicitante está inscrito en esa materia. En esa respuesta se muestran nombres, sin correo ni otros datos de contacto.
 La consulta se realiza con `dbo.ObtenerCompanerosMateria`; el procedimiento vuelve a comprobar la inscripción antes de entregar los nombres.

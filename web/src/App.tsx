@@ -407,7 +407,7 @@ function App() {
           {enrollment.courses.length > 0 && (
             <section className="my-courses">
               <div>
-                <p className="eyebrow">MI HORARIO</p>
+                <p className="eyebrow">MIS MATERIAS</p>
                 <h2>Mis materias inscritas</h2>
                 <p className="muted">
                   Consulta los nombres de los compañeros inscritos contigo.

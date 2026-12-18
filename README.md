@@ -58,7 +58,7 @@ Abre la dirección que muestra Vite, normalmente `http://localhost:5173`. Vite r
 
 La base local se llama `PruebaTecnica`. Las tablas de la aplicación son `Estudiantes`, `Docentes`, `Materias` e `Inscripciones`. La tabla `__EFMigrationsHistory` pertenece a EF Core.
 
-Las migraciones de desarrollo se aplican al iniciar la API. La migración de nombres renombra las tablas existentes y conserva sus registros. Las reglas de nombres y créditos también se refuerzan con restricciones de SQL Server. El directorio y la consulta protegida de compañeros usan procedimientos almacenados con parámetros.
+Las migraciones de desarrollo se aplican al iniciar la API. La migración de nombres renombra las tablas existentes y conserva sus registros. Las reglas de nombres y créditos también se refuerzan con restricciones de SQL Server. El directorio y la consulta protegida de compañeros usan procedimientos almacenados con parámetros; el directorio tiene un índice por apellido y nombre para apoyar la paginación.
 
 ## Comprobaciones
 

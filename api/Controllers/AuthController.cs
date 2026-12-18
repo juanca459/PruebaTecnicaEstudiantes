@@ -15,7 +15,7 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
         var response = await auth.RegisterAsync(request, cancellationToken);
-        return Created("api/me", response);
+        return Created("/api/me", response);
     }
 
     [HttpPost("login")]

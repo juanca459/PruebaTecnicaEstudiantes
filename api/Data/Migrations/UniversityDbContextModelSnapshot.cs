@@ -134,6 +134,9 @@ namespace University.Api.Data.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("LastName", "FirstName")
+                        .HasDatabaseName("IX_Estudiantes_ApellidoNombre");
+
                     b.ToTable("Estudiantes", t =>
                         {
                             t.HasCheckConstraint("CK_Estudiantes_NombresNoVacios", "LEN(LTRIM(RTRIM([FirstName]))) > 0 AND LEN(LTRIM(RTRIM([LastName]))) > 0");

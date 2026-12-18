@@ -86,9 +86,9 @@ export function AuthScreen({ onAuthenticate }: AuthScreenProps) {
           </p>
 
           <ul className="auth-benefits">
-            <li>Consulta los cursos disponibles</li>
-            <li>Revisa horarios y requisitos</li>
-            <li>Haz seguimiento a tu inscripción</li>
+            <li>Consulta las materias y sus docentes</li>
+            <li>Organiza hasta tres materias</li>
+            <li>Revisa tu inscripción y compañeros</li>
           </ul>
         </div>
 

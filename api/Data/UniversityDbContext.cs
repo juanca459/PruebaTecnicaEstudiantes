@@ -23,6 +23,8 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
             entity.Property(student => student.Email).HasMaxLength(180).IsRequired();
             entity.Property(student => student.PasswordHash).HasMaxLength(500).IsRequired();
             entity.HasIndex(student => student.Email).IsUnique();
+            entity.HasIndex(student => new { student.LastName, student.FirstName })
+                .HasDatabaseName("IX_Estudiantes_ApellidoNombre");
         });
 
         modelBuilder.Entity<Professor>(entity =>

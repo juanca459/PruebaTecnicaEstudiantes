@@ -46,6 +46,23 @@ public sealed class AuthServiceTests
     }
 
     [Fact]
+    public async Task UpdateRejectsNameThatBecomesTooShortAfterWhitespaceNormalization()
+    {
+        var repository = new InMemoryStudentRepository();
+        var service = CreateService(repository, new PasswordHasher<Student>());
+        var registered = await service.RegisterAsync(
+            new RegisterRequest("Ana", "López", "ana@example.invalid", "ClaveSegura#2026"),
+            CancellationToken.None);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateProfileAsync(
+            registered.Student.Id,
+            new UpdateStudentRequest(" A ", "López"),
+            CancellationToken.None));
+
+        Assert.Equal("Ana", Assert.Single(repository.Students).FirstName);
+    }
+
+    [Fact]
     public async Task LoginRejectsInvalidPasswordWithGenericMessage()
     {
         var repository = new InMemoryStudentRepository();

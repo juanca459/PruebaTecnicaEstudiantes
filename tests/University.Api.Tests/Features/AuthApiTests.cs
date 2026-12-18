@@ -59,6 +59,7 @@ public sealed class AuthApiTests : IClassFixture<AuthApiFactory>
 
         Assert.True(register.StatusCode == HttpStatusCode.Created,
             await register.Content.ReadAsStringAsync());
+        Assert.Equal("/api/me", register.Headers.Location?.OriginalString);
         var registered = await register.Content.ReadFromJsonAsync<AuthResponse>();
         Assert.NotNull(registered);
         Assert.False(string.IsNullOrWhiteSpace(registered.AccessToken));
@@ -96,6 +97,34 @@ public sealed class AuthApiTests : IClassFixture<AuthApiFactory>
             lastName = "Pérez",
             email = $"{Guid.NewGuid():N}@example.invalid",
             password = "corta",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RegisterRejectsNameThatBecomesTooShortAfterWhitespaceNormalization()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            firstName = " A ",
+            lastName = "Pérez",
+            email = $"{Guid.NewGuid():N}@example.invalid",
+            password = "ClaveSegura#2026",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RegisterRejectsWhitespaceOnlyName()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            firstName = "   ",
+            lastName = "Pérez",
+            email = $"{Guid.NewGuid():N}@example.invalid",
+            password = "ClaveSegura#2026",
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

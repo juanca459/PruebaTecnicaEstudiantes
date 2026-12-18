@@ -1,6 +1,17 @@
 @University.Api_HostAddress = http://localhost:5234
+@AccessToken = reemplaza-por-el-token-recibido-al-iniciar-sesion
 
-GET {{University.Api_HostAddress}}/weatherforecast/
+### Consultar el catálogo de materias
+GET {{University.Api_HostAddress}}/api/courses
+Authorization: Bearer {{AccessToken}}
 Accept: application/json
 
-###
+### Consultar la inscripción de la sesión actual
+GET {{University.Api_HostAddress}}/api/me/enrollment
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
+
+### Consultar la primera página del directorio
+GET {{University.Api_HostAddress}}/api/students?page=1&pageSize=10
+Authorization: Bearer {{AccessToken}}
+Accept: application/json
