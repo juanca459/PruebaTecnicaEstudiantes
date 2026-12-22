@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import studentsImage from "../../assets/Estudiantes.webp";
 import "./auth.css";
 import type { AuthMode, Credentials, RegistrationDetails } from "./authApi";
 
@@ -64,6 +65,12 @@ export function AuthScreen({ onAuthenticate }: AuthScreenProps) {
   return (
     <main className="auth-screen">
       <section className="auth-story" aria-label="Portal académico">
+        <img
+          className="auth-story-image"
+          src={studentsImage}
+          alt="Estudiantes conversando en el campus"
+          fetchPriority="high"
+        />
         <a className="auth-brand" href="#inicio" aria-label="Portal académico">
           <span className="auth-brand-mark" aria-hidden="true">
             <BookIcon />

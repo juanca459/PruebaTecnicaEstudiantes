@@ -44,6 +44,19 @@ public sealed class AuthApiTests : IClassFixture<AuthApiFactory>
     }
 
     [Fact]
+    public async Task ApiResponsesIncludeBrowserSecurityHeaders()
+    {
+        var response = await _client.GetAsync("/api/me");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("strict-origin-when-cross-origin", response.Headers.GetValues("Referrer-Policy").Single());
+        Assert.Equal("camera=(), microphone=(), geolocation=()",
+            response.Headers.GetValues("Permissions-Policy").Single());
+    }
+
+    [Fact]
     public async Task RegisterAndLoginReturnSessionWithoutExposingPassword()
     {
         var email = $"{Guid.NewGuid():N}@example.invalid";
@@ -72,6 +85,28 @@ public sealed class AuthApiTests : IClassFixture<AuthApiFactory>
         var authenticated = await login.Content.ReadFromJsonAsync<AuthResponse>();
         Assert.NotNull(authenticated);
         Assert.Equal(registered.Student.Id, authenticated.Student.Id);
+
+        using var accountClient = _factory.CreateClient();
+        accountClient.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", authenticated.AccessToken);
+        var ownProfile = await accountClient.GetFromJsonAsync<StudentProfileDto>("/api/me");
+        Assert.NotNull(ownProfile);
+        Assert.Equal(registered.Student.Id, ownProfile.Id);
+
+        var update = await accountClient.PutAsJsonAsync("/api/me", new
+        {
+            firstName = "Ana María",
+            lastName = "Actualizada",
+        });
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        var updatedProfile = await update.Content.ReadFromJsonAsync<StudentProfileDto>();
+        Assert.NotNull(updatedProfile);
+        Assert.Equal("Ana María", updatedProfile.FirstName);
+        Assert.Equal("Actualizada", updatedProfile.LastName);
+
+        var deleted = await accountClient.DeleteAsync("/api/me");
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await accountClient.GetAsync("/api/me")).StatusCode);
     }
 
     [Fact]

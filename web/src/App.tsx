@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import educatorImage from "./assets/educator.png";
+import graduateImage from "./assets/graduate.png";
+import directoryImage from "./assets/seo.png";
 import "./App.css";
 import { AuthScreen } from "./features/auth/AuthScreen";
 import { authenticate } from "./features/auth/authApi";
@@ -18,8 +22,12 @@ import type {
   StudentRecord,
 } from "./types/api";
 
+const sessionKey = "prueba-tecnica.session";
+
 function App() {
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(
+    () => sessionStorage.getItem(sessionKey) ?? "",
+  );
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [enrollment, setEnrollment] = useState<Enrollment>({
@@ -35,6 +43,7 @@ function App() {
     course: Course;
     names: Classmate[];
   } | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [classmatesLoading, setClassmatesLoading] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number[]>([]);
@@ -43,13 +52,15 @@ function App() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (!classmates) return;
+    if (!classmates && !accountOpen) return;
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setClassmates(null);
+      if (event.key !== "Escape") return;
+      setClassmates(null);
+      setAccountOpen(false);
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [classmates]);
+  }, [classmates, accountOpen]);
 
   const loadWorkspace = useCallback(async (accessToken: string) => {
     return Promise.all([
@@ -60,19 +71,25 @@ function App() {
 
   useEffect(() => {
     if (!token) return;
+    let cancelled = false;
     loadWorkspace(token)
       .then(([catalog, mine]) => {
+        if (cancelled) return;
         setCourses(catalog.items);
         setEnrollment(mine);
         setSelected(mine.courses.map((course) => course.id));
       })
-      .catch((reason) =>
+      .catch((reason) => {
+        if (cancelled) return;
         setError(
           reason instanceof Error
             ? reason.message
             : "No se pudo cargar la información.",
-        ),
-      );
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token, loadWorkspace]);
 
   // Sync the directory with the selected server-side page.
@@ -105,6 +122,28 @@ function App() {
   const professorConflict =
     new Set(selectedCourses.map((course) => course.professorId)).size !==
     selectedCourses.length;
+  const enrollmentChanged = useMemo(() => {
+    const current = enrollment.courses.map((course) => course.id).sort((a, b) => a - b);
+    const next = [...selected].sort((a, b) => a - b);
+    return current.length !== next.length || current.some((id, index) => id !== next[index]);
+  }, [enrollment.courses, selected]);
+
+  useEffect(() => {
+    if (!token || profile) return;
+    let cancelled = false;
+    apiRequest<StudentProfile>("/me", token)
+      .then((student) => {
+        if (!cancelled) setProfile(student);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        sessionStorage.removeItem(sessionKey);
+        setToken("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, profile]);
 
   const handleAuthenticated = useCallback(
     async (
@@ -112,6 +151,7 @@ function App() {
       credentials: Credentials | RegistrationDetails,
     ) => {
       const result: AuthResponse = await authenticate(authMode, credentials);
+      sessionStorage.setItem(sessionKey, result.accessToken);
       setProfile(result.student);
       setDirectoryStatus("loading");
       setToken(result.accessToken);
@@ -197,6 +237,7 @@ function App() {
   }
 
   function signOut() {
+    sessionStorage.removeItem(sessionKey);
     setToken("");
     setProfile(null);
     setError("");
@@ -228,13 +269,20 @@ function App() {
           <span className="nav-mark" aria-hidden="true" /> Directorio
         </a>
         <div className="user-block">
-          <div className="avatar">{profile?.firstName.slice(0, 1)}</div>
-          <div className="user-meta">
-            <strong>
-              {profile?.firstName} {profile?.lastName}
-            </strong>
-            <span>{profile?.email}</span>
-          </div>
+          <button
+            className="user-trigger"
+            type="button"
+            aria-label="Abrir mi cuenta"
+            onClick={() => setAccountOpen(true)}
+          >
+            <span className="avatar">{profile?.firstName.slice(0, 1)}</span>
+            <span className="user-meta">
+              <strong>
+                {profile?.firstName} {profile?.lastName}
+              </strong>
+              <span>{profile?.email}</span>
+            </span>
+          </button>
           <button
             className="icon-button"
             type="button"
@@ -286,7 +334,9 @@ function App() {
           )}
           <section className="summary-grid">
             <article className="summary-card">
-              <div className="summary-icon blue">▤</div>
+              <div className="summary-icon blue">
+                <img src={graduateImage} alt="" />
+              </div>
               <div>
                 <span>Materias elegidas</span>
                 <strong>
@@ -361,11 +411,7 @@ function App() {
                   <h3>{course.name}</h3>
                   <div className="professor">
                     <span className="professor-avatar">
-                      {course.professorName
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((name) => name[0])
-                        .join("")}
+                      <img src={educatorImage} alt="" loading="lazy" />
                     </span>
                     <div>
                       <small>DOCENTE</small>
@@ -375,6 +421,7 @@ function App() {
                   <div className="course-footer">
                     <span>{course.credits} créditos</span>
                     <button
+                      type="button"
                       aria-pressed={checked}
                       disabled={blocked && !checked}
                       className={checked ? "selected-button" : "select-button"}
@@ -397,11 +444,17 @@ function App() {
               </span>
             </div>
             <button
+              type="button"
               className="primary"
               onClick={saveEnrollment}
-              disabled={busy || selected.length === 0 || professorConflict}
+              disabled={busy || !enrollmentChanged || professorConflict}
             >
-              {busy ? "Guardando…" : "Guardar inscripción"} <span>→</span>
+              {busy
+                ? "Guardando…"
+                : selected.length === 0
+                  ? "Retirar todas"
+                  : "Guardar inscripción"}{" "}
+              <span>→</span>
             </button>
           </section>
           {enrollment.courses.length > 0 && (
@@ -442,7 +495,10 @@ function App() {
             <div>
               <div>
                 <p className="eyebrow">COMUNIDAD</p>
-                <h2>Directorio de estudiantes</h2>
+                <h2 className="directory-title">
+                  Directorio de estudiantes
+                  <img src={directoryImage} alt="" loading="lazy" />
+                </h2>
               </div>
               <span className="result-count">
                 {directoryStatus === "ready" && students
@@ -601,11 +657,202 @@ function App() {
               </section>
             </div>
           )}
+          {accountOpen && profile && (
+            <AccountDialog
+              profile={profile}
+              token={token}
+              onClose={() => setAccountOpen(false)}
+              onSaved={(updatedProfile) => {
+                setProfile(updatedProfile);
+                setAccountOpen(false);
+                setNotice("Tus datos se actualizaron.");
+              }}
+              onDeleted={() => {
+                setAccountOpen(false);
+                signOut();
+              }}
+            />
+          )}
           <footer className="page-footer">
             Portal académico <span>·</span> Inscripción de materias
           </footer>
         </div>
       </main>
+    </div>
+  );
+}
+
+type AccountDialogProps = {
+  profile: StudentProfile;
+  token: string;
+  onClose: () => void;
+  onSaved: (profile: StudentProfile) => void;
+  onDeleted: () => void;
+};
+
+function AccountDialog({
+  profile,
+  token,
+  onClose,
+  onSaved,
+  onDeleted,
+}: AccountDialogProps) {
+  const [firstName, setFirstName] = useState(profile.firstName);
+  const [lastName, setLastName] = useState(profile.lastName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await apiRequest<StudentProfile>("/me", token, {
+        method: "PUT",
+        body: JSON.stringify({ firstName, lastName }),
+      });
+      onSaved(updated);
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "No se pudieron actualizar tus datos.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteAccount() {
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest<void>("/me", token, { method: "DELETE" });
+      onDeleted();
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "No se pudo eliminar la cuenta.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="modal account-modal"
+        role={confirmDelete ? "alertdialog" : "dialog"}
+        aria-modal="true"
+        aria-labelledby="account-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="modal-close"
+          type="button"
+          autoFocus
+          aria-label="Cerrar mi cuenta"
+          onClick={onClose}
+        >
+          ×
+        </button>
+        {confirmDelete ? (
+          <>
+            <p className="eyebrow">ELIMINAR CUENTA</p>
+            <h2 id="account-title">¿Quieres eliminar tu cuenta?</h2>
+            <p className="muted">
+              Se borrarán tu perfil y tus inscripciones. Esta acción no se puede deshacer.
+            </p>
+            {error && <p className="account-error" role="alert">{error}</p>}
+            <div className="account-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Volver
+              </button>
+              <button
+                className="danger-button"
+                type="button"
+                disabled={busy}
+                onClick={deleteAccount}
+              >
+                {busy ? "Eliminando…" : "Eliminar cuenta"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">MI CUENTA</p>
+            <h2 id="account-title">Tus datos</h2>
+            <p className="muted">Actualiza el nombre que aparece en tus inscripciones.</p>
+            <p className="account-email">
+              <span>Correo electrónico</span>
+              <strong>{profile.email}</strong>
+            </p>
+            <form className="account-form" onSubmit={saveProfile}>
+              <label>
+                Nombre
+                <input
+                  autoComplete="given-name"
+                  minLength={2}
+                  maxLength={80}
+                  pattern=".*\S.*"
+                  required
+                  value={firstName}
+                  disabled={busy}
+                  onChange={(event) => setFirstName(event.target.value)}
+                />
+              </label>
+              <label>
+                Apellido
+                <input
+                  autoComplete="family-name"
+                  minLength={2}
+                  maxLength={100}
+                  pattern=".*\S.*"
+                  required
+                  value={lastName}
+                  disabled={busy}
+                  onChange={(event) => setLastName(event.target.value)}
+                />
+              </label>
+              {error && <p className="account-error" role="alert">{error}</p>}
+              <div className="account-actions">
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={onClose}
+                >
+                  Cancelar
+                </button>
+                <button className="primary" type="submit" disabled={busy}>
+                  {busy ? "Guardando…" : "Guardar cambios"}
+                </button>
+              </div>
+            </form>
+            <div className="account-delete">
+              <div>
+                <strong>Eliminar cuenta</strong>
+                <span>Se borrarán tus datos e inscripciones.</span>
+              </div>
+              <button
+                className="danger-link"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setError("");
+                  setConfirmDelete(true);
+                }}
+              >
+                Eliminar
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

@@ -66,3 +66,5 @@ Las fallas se devuelven como `application/problem+json`, con `status`, `title` y
 - `409`: correo duplicado.
 - `429`: límite temporal de solicitudes de autenticación.
 - `500`: error inesperado; el detalle interno no se expone al cliente.
+
+La API incluye encabezados para impedir la interpretación de tipos MIME, bloquear su inserción en marcos ajenos y limitar permisos de cámara, micrófono y geolocalización.

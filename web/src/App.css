@@ -138,7 +138,7 @@ button:disabled {
   width: 7px;
   height: 7px;
   border: 1.5px solid #8c9eb1;
-  border-radius: 2px;
+  border-radius: 50%;
 }
 .nav-item.active {
   background: #edf3f8;
@@ -156,6 +156,22 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+.user-trigger {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+}
+.user-trigger:hover .avatar {
+  color: #1d4f80;
+  background: #dceafa;
 }
 .avatar,
 .table-avatar {
@@ -186,11 +202,22 @@ button:disabled {
   text-overflow: ellipsis;
 }
 .icon-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
   margin-left: auto;
-  border: 0;
-  background: none;
+  border: 1px solid #e7edf4;
+  border-radius: 50%;
+  background: #fff;
   color: #8997a8;
   font-size: 18px;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.icon-button:hover {
+  color: #245a9b;
+  background: #f2f6fb;
+  border-color: #d5e0eb;
 }
 .main-area {
   margin-left: 248px;
@@ -280,6 +307,11 @@ button:disabled {
   background: #eaf7f0;
   color: #34936a;
 }
+.summary-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
 .summary-card > div:nth-child(2) {
   display: grid;
   gap: 5px;
@@ -328,6 +360,16 @@ button:disabled {
   font: 650 19px "Segoe UI", Arial, sans-serif;
   color: #2c405a;
   margin: 0;
+}
+.section-heading .directory-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.directory-title img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
 }
 .section-heading .eyebrow {
   font-size: 9px;
@@ -400,6 +442,11 @@ button:disabled {
   color: #60738b;
   font-size: 9px;
   font-weight: 700;
+}
+.professor-avatar img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 .professor > div {
   display: grid;
@@ -583,6 +630,8 @@ td:first-child {
 }
 .modal {
   width: min(100%, 460px);
+  max-height: min(82vh, 620px);
+  overflow-y: auto;
   background: #fff;
   border-radius: 12px;
   padding: 27px;
@@ -593,6 +642,7 @@ td:first-child {
   font: 650 22px "Segoe UI", Arial, sans-serif;
   color: #2c405a;
   margin: 0 0 7px;
+  padding-right: 36px;
 }
 .modal > .muted {
   font-size: 12px;
@@ -600,12 +650,131 @@ td:first-child {
 }
 .modal-close {
   position: absolute;
-  right: 17px;
-  top: 12px;
+  right: 14px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
   border: 0;
-  background: none;
-  font-size: 24px;
+  border-radius: 50%;
+  background: #f3f6f9;
+  font-size: 22px;
   color: #8794a4;
+}
+.modal-close:hover {
+  color: #264e77;
+  background: #e9f0f7;
+}
+.account-modal {
+  width: min(100%, 500px);
+}
+.account-email {
+  display: grid;
+  gap: 4px;
+  margin: 20px 0;
+  padding: 12px 14px;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+.account-email span {
+  color: #7d8da0;
+  font-size: 11px;
+}
+.account-email strong {
+  color: #304863;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.account-form {
+  display: grid;
+  gap: 16px;
+}
+.account-form label {
+  display: grid;
+  gap: 7px;
+  color: #405773;
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-form input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  color: #24354a;
+  background: #fff;
+}
+.account-form input:focus {
+  border-color: #6f99c3;
+  outline: 3px solid #7ba8d233;
+}
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 6px;
+}
+.secondary-button,
+.danger-button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #dbe3eb;
+  border-radius: 8px;
+  color: #4a6078;
+  background: #fff;
+  font-weight: 600;
+}
+.secondary-button:hover:not(:disabled) {
+  background: #f5f8fb;
+}
+.account-delete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+.account-delete > div {
+  display: grid;
+  gap: 4px;
+}
+.account-delete strong {
+  color: #5b6571;
+  font-size: 12px;
+}
+.account-delete span {
+  color: #8793a0;
+  font-size: 11px;
+}
+.danger-link {
+  padding: 8px 10px;
+  border: 1px solid #efd9d9;
+  border-radius: 8px;
+  color: #a53e3e;
+  background: #fffafa;
+  font-size: 12px;
+  font-weight: 600;
+}
+.danger-link:hover:not(:disabled) {
+  background: #fff0f0;
+}
+.danger-button {
+  border-color: #a43e3e;
+  color: #fff;
+  background: #a43e3e;
+}
+.danger-button:hover:not(:disabled) {
+  background: #8b3030;
+}
+.account-error {
+  margin: 0;
+  color: #a43e3e;
+  font-size: 13px;
 }
 .modal ul {
   list-style: none;
@@ -689,6 +858,12 @@ td:first-child {
   .icon-button {
     display: none;
   }
+  .user-trigger {
+    width: 36px;
+    flex: 0 0 36px;
+    justify-content: center;
+    padding: 0;
+  }
   .user-block .icon-button {
     display: grid;
     width: 32px;
@@ -745,6 +920,10 @@ td:first-child {
   }
   .section-heading h2 {
     font-size: 16px;
+  }
+  .directory-title img {
+    width: 25px;
+    height: 25px;
   }
   .result-count {
     font-size: 9px;
